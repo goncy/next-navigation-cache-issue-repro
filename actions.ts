@@ -2,20 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { writeFile, readFile } from "node:fs/promises";
+import { cookies } from "next/headers";
+
+const ADMIN_COOKIE = "admin";
 
 export const createAdminAction = async () => {
-  await writeFile("file-storage.txt", "goncy");
+  (await cookies()).set(ADMIN_COOKIE, "goncy");
   revalidatePath("/protected");
   redirect("/protected");
 };
 
 export const deleteAdminAction = async () => {
-  await writeFile("file-storage.txt", "");
+  (await cookies()).delete(ADMIN_COOKIE);
   revalidatePath("/protected");
 };
 
 export const getAdmin = async () => {
-  const data = await readFile("file-storage.txt");
-  return data.toString();
+  return (await cookies()).get(ADMIN_COOKIE)?.value ?? "";
 };
